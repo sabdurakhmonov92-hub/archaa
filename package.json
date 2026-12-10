@@ -1,0 +1,39 @@
+{
+  "name": "sirli-archa",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sirli Archa — Telegram Mini App & Bot Platform (Phase B: up to 1M users)",
+  "packageManager": "pnpm@10.0.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev --parallel",
+    "lite": "turbo run lite --parallel --filter=@sa/bot-gateway --filter=@sa/renderer",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "eslint . --ext .ts,.tsx",
+    "format": "prettier --write \"**/*.{ts,tsx,json,md,yml,yaml}\"",
+    "test": "turbo run test",
+    "db:migrate": "pnpm --filter @sa/db migrate",
+    "db:seed": "pnpm --filter @sa/db seed"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@typescript-eslint/eslint-plugin": "^8.20.0",
+    "@typescript-eslint/parser": "^8.20.0",
+    "eslint": "^8.57.1",
+    "eslint-plugin-import": "^2.31.0",
+    "prettier": "^3.4.2",
+    "turbo": "^2.3.3",
+    "typescript": "^5.7.3",
+    "vitest": "^2.1.8"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "sharp",
+      "@resvg/resvg-js"
+    ]
+  }
+}

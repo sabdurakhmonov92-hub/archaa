@@ -1,0 +1,355 @@
+openapi: 3.1.0
+info:
+  title: Sirli Archa API (@archa_ai)
+  version: 1.0.0
+  description: Production HTTP API for Sirli Archa Telegram Mini App & Bot Platform.
+servers:
+  - url: https://api.sirliarcha.uz
+  - url: http://localhost:3000
+components:
+  securitySchemes:
+    BearerSession:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    TelegramInitData:
+      type: apiKey
+      in: header
+      name: x-telegram-init-data
+paths:
+  /v1/auth/telegram:
+    post:
+      summary: Exchange Telegram WebApp initData for 15-minute JWT session
+      responses:
+        "200":
+          description: Session token and profile identity
+  /v1/bootstrap:
+    get:
+      summary: Unified Mini App bootstrap state (ETag cached)
+      security:
+        - BearerSession: []
+        - TelegramInitData: []
+      responses:
+        "200":
+          description: Profile, circle stage, campaign phase, feature flags, limits
+  /v1/me:
+    patch:
+      summary: Update profile language, name, or region
+      responses:
+        "200":
+          description: Updated profile
+    delete:
+      summary: Delete user account data across shards
+      responses:
+        "200":
+          description: Account deleted
+  /v1/me/export:
+    get:
+      summary: Export user shard data JSON
+      responses:
+        "200":
+          description: Exported data
+  /v1/links/{token}:
+    get:
+      summary: Resolve deep link token (ref, quiz, letter, santa, pair)
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Resolved link target
+  /v1/campaign:
+    get:
+      summary: Current campaign schedule, phase, and degradation flags
+      responses:
+        "200":
+          description: Campaign state
+  /v1/archa/circle:
+    get:
+      summary: Get user's 7-stage Archa circle state and friend slots
+      responses:
+        "200":
+          description: Circle state
+  /v1/archa/select-tree:
+    post:
+      summary: Switch active Archa tree skin
+      responses:
+        "200":
+          description: Active tree updated
+  /v1/quiz/questions:
+    get:
+      summary: Fetch localized quiz questions and 40 trait words
+      responses:
+        "200":
+          description: Quiz catalog
+  /v1/quiz/mine:
+    get:
+      summary: Get authenticated user's active quiz
+      responses:
+        "200":
+          description: Active quiz
+  /v1/quiz:
+    post:
+      summary: Create or replace 15-question quiz + selfWord
+      responses:
+        "201":
+          description: Quiz created
+  /v1/quiz/{id}/swap:
+    post:
+      summary: Swap quiz questions before any friend answers
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Questions swapped
+  /v1/quiz/{id}/public:
+    get:
+      summary: Fetch public friend-answering quiz view
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Public quiz
+  /v1/quiz/{id}/guess:
+    post:
+      summary: Submit friend guess answers and optional trait word vote
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "201":
+          description: Score calculated
+  /v1/quiz/{id}/word:
+    post:
+      summary: Vote on a trait word for the quiz owner
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Vote saved
+  /v1/eyes:
+    get:
+      summary: Do'stlar Ko'zi personality mirror breakdown (unlocks at >= 3 friends)
+      responses:
+        "200":
+          description: Eyes breakdown
+  /v1/letters:
+    post:
+      summary: Send time-locked encrypted anonymous capsule
+      responses:
+        "201":
+          description: Capsule created
+  /v1/letters/inbox:
+    get:
+      summary: List recipient inbox capsules (decrypted after Jan 1 00:00)
+      responses:
+        "200":
+          description: Inbox list
+  /v1/letters/preload:
+    get:
+      summary: T-3d preload bundle of encrypted capsules and manifest URL
+      responses:
+        "200":
+          description: Preload bundle
+  /v1/letters/{id}/guess-who:
+    post:
+      summary: Play Kim Yozgan? (2 attempts max, verified against isolated identity_vault)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Guess result
+  /v1/letters/{id}/reply:
+    post:
+      summary: Reply to unlocked letter after midnight
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Reply saved
+  /v1/reports:
+    post:
+      summary: Report abusive capsule or user
+      responses:
+        "201":
+          description: Report opened
+  /v1/blocks:
+    post:
+      summary: Block a user from sending letters
+      responses:
+        "200":
+          description: User blocked
+  /v1/greetings/templates:
+    get:
+      summary: List 18 greeting card templates
+      responses:
+        "200":
+          description: Templates
+  /v1/greetings/wishes:
+    get:
+      summary: List 400+ deterministic wishes by role and language
+      responses:
+        "200":
+          description: Wishes
+  /v1/greetings/render:
+    post:
+      summary: Render greeting card PNG via renderer service
+      responses:
+        "200":
+          description: Rendered card URL
+  /v1/greetings/bulk:
+    post:
+      summary: Render up to 10 personalized greeting cards at once
+      responses:
+        "200":
+          description: Bulk rendered URLs
+  /v1/pair/compare:
+    post:
+      summary: Pair mode compatibility percentage between two friends
+      responses:
+        "200":
+          description: Compatibility result
+  /v1/year/summary:
+    get:
+      summary: Year-in-Review 2026 summary (unlocks Dec 28)
+      responses:
+        "200":
+          description: Year summary
+  /v1/leaderboards:
+    get:
+      summary: National goal and Region/University/Office/Friends leaderboards
+      responses:
+        "200":
+          description: Leaderboard entries
+  /v1/referrals/stats:
+    get:
+      summary: Viral multi-hop referral stats
+      responses:
+        "200":
+          description: Referral stats
+  /v1/teams:
+    get:
+      summary: List regions, universities, and offices
+      responses:
+        "200":
+          description: Teams list
+  /v1/teams/{id}/join:
+    post:
+      summary: Join a region/university/office team
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Joined team
+  /v1/groups/{id}:
+    get:
+      summary: Get Telegram group/channel shared Archa tree state
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Group tree
+  /v1/groups/{id}/settings:
+    post:
+      summary: Configure Telegram group/channel Archa tree
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Settings updated
+  /v1/santa/groups:
+    post:
+      summary: Create a Secret Santa group
+      responses:
+        "201":
+          description: Group created
+  /v1/santa/groups/{id}:
+    get:
+      summary: Get Secret Santa group and assigned recipient
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Santa group
+  /v1/santa/groups/{id}/join:
+    post:
+      summary: Join a Secret Santa group
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Joined
+  /v1/santa/groups/{id}/draw:
+    post:
+      summary: Run single-transaction Hamiltonian cycle draw
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Draw completed
+  /v1/santa/groups/{id}/qa:
+    post:
+      summary: Send anonymous Secret Santa Q&A message
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "201":
+          description: Message routed
+  /v1/shop/trees:
+    get:
+      summary: List 8 tree skins and Telegram Stars VIP bundle
+      responses:
+        "200":
+          description: Shop catalog
+  /v1/payments/stars/invoice:
+    post:
+      summary: Create Telegram Stars XTR invoice link
+      responses:
+        "200":
+          description: Invoice link
+  /v1/payments/stars/webhook:
+    post:
+      summary: Idempotent Telegram Stars payment fulfillment webhook
+      responses:
+        "200":
+          description: Fulfillment status

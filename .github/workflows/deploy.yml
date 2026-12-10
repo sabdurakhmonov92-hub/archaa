@@ -1,0 +1,23 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build-images:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        role: [api, bot-gateway, worker, sender, scheduler, renderer, admin]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build image for ${{ matrix.role }}
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          build-args: |
+            ROLE=${{ matrix.role }}
+          tags: sirli-archa/${{ matrix.role }}:${{ github.sha }}

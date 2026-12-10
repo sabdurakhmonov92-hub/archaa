@@ -1,0 +1,211 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sa-bot-gateway
+  namespace: sirli-archa
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: sa-bot-gateway
+  template:
+    metadata:
+      labels:
+        app: sa-bot-gateway
+    spec:
+      containers:
+        - name: bot-gateway
+          image: ghcr.io/sirli-archa/sirli-archa:latest
+          env:
+            - name: ROLE
+              value: bot-gateway
+            - name: PORT
+              value: "3001"
+          ports:
+            - containerPort: 3001
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 3001
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sa-bot-gateway
+  namespace: sirli-archa
+spec:
+  selector:
+    app: sa-bot-gateway
+  ports:
+    - port: 80
+      targetPort: 3001
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sa-worker
+  namespace: sirli-archa
+spec:
+  replicas: 8
+  selector:
+    matchLabels:
+      app: sa-worker
+  template:
+    metadata:
+      labels:
+        app: sa-worker
+    spec:
+      containers:
+        - name: worker
+          image: ghcr.io/sirli-archa/sirli-archa:latest
+          env:
+            - name: ROLE
+              value: worker
+            - name: PORT
+              value: "3002"
+          ports:
+            - containerPort: 3002
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sa-sender
+  namespace: sirli-archa
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: sa-sender
+  template:
+    metadata:
+      labels:
+        app: sa-sender
+    spec:
+      containers:
+        - name: sender
+          image: ghcr.io/sirli-archa/sirli-archa:latest
+          env:
+            - name: ROLE
+              value: sender
+            - name: PORT
+              value: "3003"
+          ports:
+            - containerPort: 3003
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sa-scheduler
+  namespace: sirli-archa
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: sa-scheduler
+  template:
+    metadata:
+      labels:
+        app: sa-scheduler
+    spec:
+      containers:
+        - name: scheduler
+          image: ghcr.io/sirli-archa/sirli-archa:latest
+          env:
+            - name: ROLE
+              value: scheduler
+            - name: PORT
+              value: "3004"
+          ports:
+            - containerPort: 3004
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sa-renderer
+  namespace: sirli-archa
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: sa-renderer
+  template:
+    metadata:
+      labels:
+        app: sa-renderer
+    spec:
+      containers:
+        - name: renderer
+          image: ghcr.io/sirli-archa/sirli-archa:latest
+          env:
+            - name: ROLE
+              value: renderer
+            - name: PORT
+              value: "3005"
+          ports:
+            - containerPort: 3005
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sa-renderer
+  namespace: sirli-archa
+spec:
+  selector:
+    app: sa-renderer
+  ports:
+    - port: 80
+      targetPort: 3005
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sa-admin
+  namespace: sirli-archa
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: sa-admin
+  template:
+    metadata:
+      labels:
+        app: sa-admin
+    spec:
+      containers:
+        - name: admin
+          image: ghcr.io/sirli-archa/sirli-archa:latest
+          env:
+            - name: ROLE
+              value: admin
+            - name: PORT
+              value: "3006"
+          ports:
+            - containerPort: 3006
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sa-miniapp
+  namespace: sirli-archa
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: sa-miniapp
+  template:
+    metadata:
+      labels:
+        app: sa-miniapp
+    spec:
+      containers:
+        - name: miniapp
+          image: ghcr.io/sirli-archa/sirli-archa:latest
+          env:
+            - name: ROLE
+              value: miniapp
+            - name: PORT
+              value: "4173"
+          ports:
+            - containerPort: 4173

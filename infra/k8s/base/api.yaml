@@ -1,0 +1,88 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sirli-archa
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sa-api
+  namespace: sirli-archa
+spec:
+  replicas: 10
+  selector:
+    matchLabels:
+      app: sa-api
+  template:
+    metadata:
+      labels:
+        app: sa-api
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/sirli-archa/sirli-archa:latest
+          env:
+            - name: ROLE
+              value: api
+            - name: PORT
+              value: "3000"
+          ports:
+            - containerPort: 3000
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 3000
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 3000
+          resources:
+            requests:
+              cpu: 250m
+              memory: 384Mi
+            limits:
+              cpu: 1000m
+              memory: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sa-api
+  namespace: sirli-archa
+spec:
+  selector:
+    app: sa-api
+  ports:
+    - port: 80
+      targetPort: 3000
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: sa-api-hpa
+  namespace: sirli-archa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: sa-api
+  minReplicas: 10
+  maxReplicas: 600
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 65
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: sa-api-pdb
+  namespace: sirli-archa
+spec:
+  minAvailable: 80%
+  selector:
+    matchLabels:
+      app: sa-api

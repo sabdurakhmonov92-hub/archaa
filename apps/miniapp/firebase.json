@@ -1,0 +1,1 @@
+{"hosting":{"site":"archaa-ai","public":"dist","ignore":["firebase.json","**/.*"],"rewrites":[{"source":"**","destination":"/index.html"}]}}
