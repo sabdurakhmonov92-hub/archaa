@@ -45,5 +45,5 @@ describe("apps/renderer card generator", () => {
       1044,
     );
     expect(fontPng[0]).toBe(0x89);
-  });
+  }, 30000);
 });

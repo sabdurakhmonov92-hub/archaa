@@ -1,0 +1,8 @@
+.env*
+**/.env*
+**/node_modules
+**/dist
+**/.turbo
+.pnpm-store
+apps/bot-gateway/data
+*.log

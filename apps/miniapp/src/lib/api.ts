@@ -1,40 +1,20 @@
 import type { Language } from "@sa/contracts";
 import { getTelegramWebApp } from "./telegram";
 
-const API_OVERRIDE_KEY = "sa_api_base_override_v1";
-
 export const DEFAULT_BOT_USERNAME =
   ((import.meta.env.VITE_BOT_USERNAME as string | undefined) ?? "archaa_ai").replace(/^@/, "");
 
-function isAllowedApiOrigin(raw: string): boolean {
-  try {
-    const u = new URL(raw);
-    if (u.protocol === "https:") return true;
-    return u.protocol === "http:" && (u.hostname === "localhost" || u.hostname === "127.0.0.1");
-  } catch {
-    return false;
-  }
-}
-
+// Telegram credentials must only go to the configured gateway.
 export function getApiBaseUrl(): string {
-  if (typeof window !== "undefined") {
-    try {
-      const param = new URLSearchParams(window.location.search).get("api")?.trim();
-      if (param && isAllowedApiOrigin(param)) {
-        const clean = param.replace(/\/$/, "");
-        window.sessionStorage.setItem(API_OVERRIDE_KEY, clean);
-        return clean;
-      }
-      const saved = window.sessionStorage.getItem(API_OVERRIDE_KEY);
-      if (saved && isAllowedApiOrigin(saved)) {
-        return saved;
-      }
-    } catch {
-      // Ignore storage access errors
-    }
+  const raw = import.meta.env.VITE_API_URL?.trim();
+  if (!raw) return "";
+  const url = new URL(raw);
+  const local = ["localhost", "127.0.0.1"].includes(url.hostname);
+  if ((url.protocol !== "https:" && !(local && url.protocol === "http:")) ||
+      url.username || url.password || url.search || url.hash) {
+    throw new Error("VITE_API_URL manzili noto'g'ri");
   }
-  const envUrl = (import.meta.env.VITE_API_URL as string | undefined)?.trim();
-  return envUrl ? envUrl.replace(/\/$/, "") : "";
+  return url.href.replace(/\/+$/, "");
 }
 
 let sessionJwt: string | null = null;
@@ -212,6 +192,8 @@ async function jsonFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const base = getApiBaseUrl();
   const res = await fetch(`${base}${path}`, {
     ...init,
+    signal: init.signal ?? AbortSignal.timeout(15000),
+    redirect: "error",
     headers,
   });
 

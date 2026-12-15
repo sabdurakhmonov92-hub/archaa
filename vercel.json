@@ -1,0 +1,15 @@
+{
+  "framework": null,
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "pnpm --filter @sa/contracts build && pnpm --filter @sa/miniapp typecheck && pnpm --filter @sa/miniapp build",
+  "outputDirectory": "apps/miniapp/dist",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Referrer-Policy", "value": "no-referrer" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" }
+      ]
+    }
+  ]
+}

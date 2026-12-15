@@ -25,5 +25,13 @@ export default defineConfig({
   build: {
     outDir: "dist",
     sourcemap: false,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.endsWith("/data/questionBank.ts")) return "questions";
+          if (id.includes("/node_modules/")) return "vendor";
+        },
+      },
+    },
   },
 });
